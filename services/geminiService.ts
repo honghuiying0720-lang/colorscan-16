@@ -119,7 +119,7 @@ interface AnalysisResult {
 `;
 
 export const analyzeImage = async (base64Image: string): Promise<AnalysisResult> => {
-  if (!process.env.API_KEY) {
+  if (!process.env.GEMINI_API_KEY && !process.env.API_KEY) {
     throw new Error("API Key is missing.");
   }
 
@@ -127,16 +127,14 @@ export const analyzeImage = async (base64Image: string): Promise<AnalysisResult>
     // 使用与「提取颜色」工具相同的 /api/v3/chat/completions 接口，而不是 Gemini SDK
     const imageDataUrl = `data:image/jpeg;base64,${base64Image}`;
 
-    const response = await fetch("/api/v3/chat/completions", {
+    const response = await fetch("https://ark.cn-beijing.volces.com/api/v3/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.API_KEY}`,
+        "Authorization": `Bearer ${process.env.GEMINI_API_KEY || process.env.API_KEY}`,
       },
-      credentials: "include",
-      mode: "cors",
       body: JSON.stringify({
-        model: "ernie-4.5-turbo-vl-latest", // 切换为百度千帆视觉理解模型
+        model: "ernie-4.5-turbo-vl-latest",
         messages: [
           {
             role: "user",
